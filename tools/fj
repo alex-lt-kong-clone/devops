@@ -7,10 +7,6 @@ import functools, os, shlex, sys
 
 FIREJAIL = "/usr/bin/firejail"  # absolute: a planted "firejail" on PATH can't replace it
 
-# "project-dir" programs must run from strictly inside one of these, so that a whole home or
-# a system dir is never shared by accident.
-PROJECT_ROOTS = ("~", "/mnt")
-
 # Parent: rules every program gets.
 # True -> --flag      "x" -> --flag=x      {set} -> --flag=each item
 # Ours, not firejail's (never passed to it):
@@ -116,7 +112,7 @@ def to_args(cfg):
             args.append(f"--{key}={val}")
     return args
 
-cwd = os.getcwd()
+home, cwd = os.path.expanduser("~"), os.getcwd()
 argv = sys.argv[1:]
 dry_run = argv[:1] == ["--dry-run"]  # only before the program name; later args are the program's
 if dry_run:
@@ -127,8 +123,8 @@ name, args = argv[0], argv[1:]
 
 cfg = functools.reduce(merge, PROGRAMS[name], BASE)
 if cfg.pop("project-dir", False):
-    if not cwd.startswith(tuple(f"{os.path.expanduser(r)}/" for r in PROJECT_ROOTS)):
-        sys.exit(f"fj: run from a project dir inside one of: {', '.join(PROJECT_ROOTS)} (not the root itself)")
+    if not cwd.startswith((f"{home}/", "/mnt/")):
+        sys.exit("fj: run from a project dir inside $HOME or /mnt (not the root itself)")
     if cwd.startswith("/mnt/"):
         cfg.pop("disable-mnt", None)  # would hide the project too
     cfg["whitelist"] = cfg.get("whitelist", set()) | {cwd}
