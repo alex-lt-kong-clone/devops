@@ -129,10 +129,8 @@ cfg = functools.reduce(merge, PROGRAMS[name], BASE)
 if cfg.pop("project-dir", False):
     if not cwd.startswith(tuple(f"{os.path.expanduser(r)}/" for r in PROJECT_ROOTS)):
         sys.exit(f"fj: run from a project dir inside one of: {', '.join(PROJECT_ROOTS)} (not the root itself)")
-    if cwd.startswith("/mnt/") and cfg.pop("disable-mnt", False):
-        # disable-mnt would hide the project too. The whitelist below already hides the rest of
-        # /mnt, so only the other dirs disable-mnt covers need blocking.
-        cfg["blacklist"] = cfg.get("blacklist", set()) | {"/media", "/run/mount", "/run/media"}
+    if cwd.startswith("/mnt/"):
+        cfg.pop("disable-mnt", None)  # would hide the project too
     cfg["whitelist"] = cfg.get("whitelist", set()) | {cwd}
     cfg["read-only"] = cfg.get("read-only", set()) | {f"{cwd}/.git/hooks", f"{cwd}/.git/config"}
 keep = cfg.pop("keepenv", set())
