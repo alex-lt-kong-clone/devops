@@ -17,7 +17,7 @@ BASE = {
     "quiet": True,  # no firejail status lines in the terminal or in piped output
     "caps.drop": "all", "noroot": True, "nogroups": True, "nonewprivs": True, "seccomp": True,
     "protocol": {"unix", "inet", "inet6"},  # socket types only; any destination is reachable
-    "private-tmp": True, "private-dev": True, "disable-mnt": True,
+    "private-tmp": True, "private-dev": True,
     "nosound": True, "no3d": True, "novideo": True, "nou2f": True,
     "dbus-user": "none", "dbus-system": "none",
     "blacklist": {"${RUNUSER}"},
@@ -62,7 +62,7 @@ PROGRAMS = {
         "appimage": True,
         "private": "~/sandboxes/wx",  # becomes its home; the rest of yours is invisible
         "private-etc": "@x11,@tls-ca",
-        "project-dir": None,
+        "project-dir": None, "disable-mnt": True,
         "read-only": None,  # dev-tool paths; --private replaces home anyway
         # /run/user: only the display, sound and D-Bus sockets (and X auth files); the rest
         # stays hidden, e.g. systemd/private, which can start programs outside the sandbox.
@@ -125,8 +125,6 @@ cfg = functools.reduce(merge, PROGRAMS[name], BASE)
 if cfg.pop("project-dir", False):
     if os.path.samefile(cwd, home):
         sys.exit("fj: run from a project dir, not $HOME itself")
-    if cwd.startswith("/mnt/"):
-        cfg.pop("disable-mnt", None)  # would hide the project too
     cfg["whitelist"] = cfg.get("whitelist", set()) | {cwd}
     cfg["read-only"] = cfg.get("read-only", set()) | {f"{cwd}/.git/hooks", f"{cwd}/.git/config"}
 keep = cfg.pop("keepenv", set())
