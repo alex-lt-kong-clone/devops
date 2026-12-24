@@ -123,8 +123,8 @@ name, args = argv[0], argv[1:]
 
 cfg = functools.reduce(merge, PROGRAMS[name], BASE)
 if cfg.pop("project-dir", False):
-    if not cwd.startswith((f"{home}/", "/mnt/")):
-        sys.exit("fj: run from a project dir inside $HOME or /mnt (not the root itself)")
+    if os.path.samefile(cwd, home):
+        sys.exit("fj: run from a project dir, not $HOME itself")
     if cwd.startswith("/mnt/"):
         cfg.pop("disable-mnt", None)  # would hide the project too
     cfg["whitelist"] = cfg.get("whitelist", set()) | {cwd}
